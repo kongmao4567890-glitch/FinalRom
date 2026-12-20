@@ -49,6 +49,7 @@ class ApsGbaPatcher extends RomPatcher {
 
       int bytesLeft = patchLen - 12;
       while (bytesLeft > 0) {
+        reportProgress(patchLen - bytesLeft, patchLen);
         final offset = await _readLEUint32(patch);
         final patchCrc1 = await _readLEUint16(patch);
         final patchCrc2 = await _readLEUint16(patch);

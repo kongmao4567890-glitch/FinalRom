@@ -198,14 +198,15 @@ class _PatcherTabState extends State<PatcherTab> {
                           _buildCompatibilityBanner(loc),
                         ],
                         AppSpacing.gapLg,
-                        if (isRunning) ...[
-                          const LinearProgressIndicator(),
+                        if (state is PatcherRunning) ...[
+                          LinearProgressIndicator(value: state.progress),
                           AppSpacing.gapSm,
                           Text(loc.statusPatching, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+                          Text(_progressDetails(state), textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
                           AppSpacing.gapLg,
                         ] else if (state is PatcherSuccess) ...[
                           Text(
-                            '${loc.statusDone} in ${(state.duration.inMilliseconds / 1000).toStringAsFixed(2)}s',
+                            '${loc.statusDone} · ${(state.duration.inMilliseconds / 1000).toStringAsFixed(2)}s',
                             textAlign: TextAlign.center,
                             style: TextStyle(color: context.semantic.success),
                           ),
@@ -281,6 +282,19 @@ class _PatcherTabState extends State<PatcherTab> {
           );
         },
       );
+  }
+
+  /// "37% · 512.0 MB · 01:05" — percentage (when known), output written so
+  /// far and elapsed time; language-neutral, so it needs no translations.
+  String _progressDetails(PatcherRunning state) {
+    final parts = <String>[];
+    if (state.progress != null) {
+      parts.add('${(state.progress! * 100).toStringAsFixed(0)}%');
+    }
+    parts.add('${(state.bytesWritten / (1024 * 1024)).toStringAsFixed(1)} MB');
+    final s = state.elapsed.inSeconds;
+    parts.add('${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}');
+    return parts.join(' · ');
   }
 
   Future<void> _applyPatch(BuildContext context) async {

@@ -25,6 +25,7 @@ class ApsPatcher extends RomPatcher {
           patchFile: patchFile, romFile: romFile, outputFile: outputFile),
       _ApsType.unknown => throw PatchException("Not a valid APS patch."),
     };
+    delegate.onProgress = onProgress;
     return delegate.apply(ignoreChecksum: ignoreChecksum);
   }
 

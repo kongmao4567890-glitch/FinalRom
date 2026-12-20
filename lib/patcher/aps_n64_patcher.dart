@@ -81,45 +81,51 @@ class ApsN64Patcher extends RomPatcher {
       rom = await romFile.open(mode: FileMode.read);
       output = await outputFile.open(mode: FileMode.write);
 
+      // Synchronous buffered I/O for the record loop (see patch_io.dart);
+      // per-record async calls made large patches crawl.
+      final patchIn = SyncReader(patch)..position = patchPos;
+      final romIn = SyncReader(rom);
+      final out = SyncWriter(output);
+
       while (patchPos < patchSize) {
-        final offset = await _readLEUint32(patch);
+        reportProgress(patchPos, patchSize);
+        final offset = _readLEUint32Sync(patchIn);
         patchPos += 4;
 
         // Copy unchanged ROM data up to the record offset.
         if (offset <= romSize) {
           if (outPos < offset) {
             final size = offset - outPos;
-            await copyBytes(rom, output, size);
+            out.copyFrom(romIn, size);
             romPos += size;
             outPos += size;
           }
         } else {
           if (outPos < romSize) {
             final size = romSize - outPos;
-            await copyBytes(rom, output, size);
+            out.copyFrom(romIn, size);
             romPos += size;
             outPos += size;
           }
           if (outPos < offset) {
             final size = offset - outPos;
-            await fillBytes(output, size, 0);
+            out.fill(size, 0);
             outPos += size;
           }
         }
 
         // Copy the record payload (literal or RLE) from the patch.
-        int size = await patch.readByte();
+        int size = patchIn.readByte();
         patchPos += 1;
         if (size != 0) {
-          final data = await patch.read(size);
+          out.copyFrom(patchIn, size);
           patchPos += size;
-          await output.writeFrom(data);
           outPos += size;
         } else {
-          final value = await patch.readByte();
-          size = await patch.readByte();
+          final value = patchIn.readByte();
+          size = patchIn.readByte();
           patchPos += 2;
-          await fillBytes(output, size, value);
+          out.fill(size, value);
           outPos += size;
         }
 
@@ -128,14 +134,15 @@ class ApsN64Patcher extends RomPatcher {
           if (romPos + size > romSize) {
             romPos = romSize;
           } else {
-            await rom.setPosition(romPos + size);
+            romIn.position = romPos + size;
             romPos += size;
           }
         }
       }
 
       // Write the ROM tail and trim to the recorded output size.
-      await copyBytes(rom, output, outSize - outPos);
+      if (outSize > outPos) out.copyFrom(romIn, outSize - outPos);
+      out.flush();
     } finally {
       await patch?.close();
       await rom?.close();
@@ -205,6 +212,12 @@ class ApsN64Patcher extends RomPatcher {
         ((b[1] & 0xff) << 8) +
         ((b[2] & 0xff) << 16) +
         ((b[3] & 0xff) << 24);
+  }
+
+  int _readLEUint32Sync(SyncReader r) {
+    final b = r.read(4);
+    if (b.length < 4) throw PatchException("Patch file is corrupted.");
+    return b[0] | (b[1] << 8) | (b[2] << 16) | (b[3] << 24);
   }
 
   bool _bytesEqual(List<int> a, List<int> b) {

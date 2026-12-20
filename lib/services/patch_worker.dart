@@ -26,7 +26,7 @@ class PatchWorker {
         patchFile: File(params.patchPath),
         romFile: File(params.romPath),
         outputFile: File(params.outputPath),
-      );
+      )..onProgress = (fraction) => params.sendPort.send(PatchProgress(fraction));
 
       final report = await patcher.apply(ignoreChecksum: params.ignoreChecksum);
       params.sendPort.send(PatchResult(
@@ -38,6 +38,12 @@ class PatchWorker {
       params.sendPort.send(PatchResult(error: e.toString(), success: false));
     }
   }
+}
+
+/// Progress update sent from the patching isolate (fraction in `[0, 1]`).
+class PatchProgress {
+  final double fraction;
+  const PatchProgress(this.fraction);
 }
 
 class PatchResult {

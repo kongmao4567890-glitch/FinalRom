@@ -90,6 +90,7 @@ class UpsPatcher extends RomPatcher {
     int offset = 0;
 
     while (patchPos < length - 12) {
+      reportProgress(patchPos, length);
       offset += decode();
       if (offset > ySize) {
         continue;

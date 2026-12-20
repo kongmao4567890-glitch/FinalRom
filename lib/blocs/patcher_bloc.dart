@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:isolate';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -28,6 +30,9 @@ class StartPatching extends PatcherEvent {
 
 class CancelPatching extends PatcherEvent {}
 
+/// Periodic UI refresh while patching runs.
+class _PatchTick extends PatcherEvent {}
+
 class _PatchFinished extends PatcherEvent {
   final PatchResult result;
   const _PatchFinished(this.result);
@@ -42,7 +47,22 @@ abstract class PatcherState extends Equatable {
 
 class PatcherIdle extends PatcherState {}
 
-class PatcherRunning extends PatcherState {}
+class PatcherRunning extends PatcherState {
+  /// Fraction done in `[0, 1]`, or null when the format cannot report it
+  /// (xdelta runs in native code).
+  final double? progress;
+
+  /// Bytes written to the output file so far.
+  final int bytesWritten;
+
+  final Duration elapsed;
+
+  const PatcherRunning(
+      {this.progress, this.bytesWritten = 0, this.elapsed = Duration.zero});
+
+  @override
+  List<Object?> get props => [progress, bytesWritten, elapsed];
+}
 
 class PatcherSuccess extends PatcherState {
   final String outputPath;
@@ -69,25 +89,37 @@ class PatcherBloc extends Bloc<PatcherEvent, PatcherState> {
   Isolate? _isolate;
   ReceivePort? _receivePort;
   DateTime? _startTime;
+  Timer? _ticker;
+  String? _outputPath;
+  double? _progress;
 
   PatcherBloc() : super(PatcherIdle()) {
     on<StartPatching>(_onStartPatching);
     on<CancelPatching>(_onCancelPatching);
     on<_PatchFinished>(_onPatchFinished);
+    on<_PatchTick>(_onPatchTick);
   }
 
   Future<void> _onStartPatching(StartPatching event, Emitter<PatcherState> emit) async {
     _logger.info('Starting patching: rom=${event.romPath}, patch=${event.patchPath}');
     _cleanup();
     _startTime = DateTime.now();
-    emit(PatcherRunning());
+    _outputPath = event.outputPath;
+    _progress = null;
+    emit(const PatcherRunning());
 
     _receivePort = ReceivePort();
     _receivePort!.listen((message) {
-      if (message is PatchResult) {
+      if (message is PatchProgress) {
+        _progress = message.fraction;
+      } else if (message is PatchResult) {
         add(_PatchFinished(message));
       }
     });
+    // Large patches can take a while; refresh progress, bytes written and
+    // elapsed time a few times per second so the UI never looks frozen.
+    _ticker = Timer.periodic(
+        const Duration(milliseconds: 250), (_) => add(_PatchTick()));
 
     try {
       _isolate = await Isolate.spawn(
@@ -103,6 +135,24 @@ class PatcherBloc extends Bloc<PatcherEvent, PatcherState> {
     } catch (e) {
       add(_PatchFinished(PatchResult(success: false, error: e.toString())));
     }
+  }
+
+  void _onPatchTick(_PatchTick event, Emitter<PatcherState> emit) {
+    if (state is! PatcherRunning) return;
+    int written = 0;
+    final path = _outputPath;
+    if (path != null) {
+      try {
+        written = File(path).lengthSync();
+      } catch (_) {
+        // Output not created yet.
+      }
+    }
+    final elapsed = _startTime != null
+        ? DateTime.now().difference(_startTime!)
+        : Duration.zero;
+    emit(PatcherRunning(
+        progress: _progress, bytesWritten: written, elapsed: elapsed));
   }
 
   void _onCancelPatching(CancelPatching event, Emitter<PatcherState> emit) {
@@ -122,6 +172,8 @@ class PatcherBloc extends Bloc<PatcherEvent, PatcherState> {
   }
 
   void _cleanup() {
+    _ticker?.cancel();
+    _ticker = null;
     _isolate?.kill(priority: Isolate.immediate);
     _isolate = null;
     _receivePort?.close();

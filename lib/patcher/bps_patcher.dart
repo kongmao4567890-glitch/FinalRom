@@ -89,6 +89,7 @@ class BpsPatcher extends RomPatcher {
 
       try {
         while (patch.position < dataEnd) {
+          reportProgress(patch.position, dataEnd);
           int length = patch.decodeVarint();
           final mode = length & 3;
           length = (length >> 2) + 1;

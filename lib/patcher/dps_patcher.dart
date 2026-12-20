@@ -27,16 +27,19 @@ class DpsPatcher extends RomPatcher {
       throw PatchException("Patch file is too small or corrupted.");
     }
 
-    RandomAccessFile? patch;
-    RandomAccessFile? rom;
-    RandomAccessFile? output;
+    RandomAccessFile? patchRaf;
+    RandomAccessFile? romRaf;
+    RandomAccessFile? outRaf;
 
     try {
-      patch = await patchFile.open(mode: FileMode.read);
+      patchRaf = await patchFile.open(mode: FileMode.read);
+      // Synchronous buffered I/O (see patch_io.dart) instead of per-record
+      // async calls.
+      final patch = SyncReader(patchRaf);
 
       // Read the 198-byte header into a fixed, zero-padded buffer.
       final header = Uint8List(198);
-      final headerRead = await patch.read(198);
+      final headerRead = patch.read(198);
       header.setRange(0, headerRead.length, headerRead);
 
       if (header[193] != 1) {
@@ -50,36 +53,39 @@ class DpsPatcher extends RomPatcher {
         }
       }
 
-      rom = await romFile.open(mode: FileMode.read);
-      output = await outputFile.open(mode: FileMode.write);
+      romRaf = await romFile.open(mode: FileMode.read);
+      outRaf = await outputFile.open(mode: FileMode.write);
+      final rom = SyncReader(romRaf);
+      final output = WindowedFile(outRaf);
 
       while (true) {
-        final record = await patch.read(5);
+        reportProgress(patch.position, patch.length);
+        final record = patch.read(5);
         if (record.length < 5) break;
 
         final mode = record[0];
         final offset = _getUint(record, 1);
-        await output.setPosition(offset);
 
         switch (mode) {
           case _copyData:
-            final params = await _readFull(patch, 8);
+            final params = _readFull(patch, 8);
             final srcOffset = _getUint(params, 0);
             final length = _getUint(params, 4);
-            await rom.setPosition(srcOffset);
-            await copyBytes(rom, output, length);
+            rom.position = srcOffset;
+            _copyTo(rom, output, offset, length);
             break;
           case _enclosedData:
-            final params = await _readFull(patch, 4);
+            final params = _readFull(patch, 4);
             final length = _getUint(params, 0);
-            await copyBytes(patch, output, length);
+            _copyTo(patch, output, offset, length);
             break;
         }
       }
+      output.flush();
     } finally {
-      await patch?.close();
-      await rom?.close();
-      await output?.close();
+      await patchRaf?.close();
+      await romRaf?.close();
+      await outRaf?.close();
     }
 
     return PatchReport(format: "DPS", checks: [
@@ -95,15 +101,22 @@ class DpsPatcher extends RomPatcher {
         ((bytes[offset + 3] & 0xff) << 24);
   }
 
-  Future<Uint8List> _readFull(RandomAccessFile raf, int count) async {
-    final out = Uint8List(count);
-    int filled = 0;
-    while (filled < count) {
-      final chunk = await raf.read(count - filled);
+  /// Copies up to [length] bytes from [from] (at its position) to [output] at
+  /// [offset]; stops early at the end of [from].
+  void _copyTo(SyncReader from, WindowedFile output, int offset, int length) {
+    while (length > 0) {
+      final chunk = from.read(length < 1 << 20 ? length : 1 << 20);
       if (chunk.isEmpty) break;
-      out.setRange(filled, filled + chunk.length, chunk);
-      filled += chunk.length;
+      output.writeAt(offset, chunk);
+      offset += chunk.length;
+      length -= chunk.length;
     }
+  }
+
+  /// Reads exactly [count] bytes, zero-padded at end of file.
+  Uint8List _readFull(SyncReader raf, int count) {
+    final out = Uint8List(count);
+    raf.readInto(out, 0, count);
     return out;
   }
 }

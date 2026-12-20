@@ -32,115 +32,170 @@
 #include "xdelta/xdelta3.h"
 #include "xdelta/xdelta3.c"
 
-static int decode_stream(FILE *in, FILE *src, FILE *out, int ignore_checksum) {
-  /* 1 MiB I/O blocks: the original 4 KiB size meant one fseek+fread per 4 KiB
-   * of source data, which made large patches crawl. */
-  const int BUFFER_SIZE = 0x100000;
+/* 64-bit file positioning: plain fseek takes a `long`, which is 32 bits on
+ * Windows, so ROMs over 2 GiB would be read from the wrong offset. */
+#if defined(_WIN32)
+#define FFI_SEEK64(f, off) _fseeki64((f), (__int64)(off), SEEK_SET)
+#else
+#define FFI_SEEK64(f, off) fseeko((f), (off_t)(off), SEEK_SET)
+#endif
 
-  int r, ret;
+/* Source-file block cache. xdelta3 asks for one source block at a time
+ * (XD3_GETSRCBLK); a patch's copy instructions can jump around the source, so
+ * keeping several recently used blocks avoids re-reading the same data. The
+ * original single 4 KiB block meant one seek+read per 4 KiB of copied data,
+ * which made large patches crawl; a single large block thrashes instead when
+ * copies jump around. 256 KiB x 64 = 16 MiB of cache handles both. */
+#define FFI_SRC_BLKSIZE (256 * 1024)
+#define FFI_SRC_CACHE_BLOCKS 64
+#define FFI_IO_BUFSIZE (1024 * 1024)
+
+typedef struct {
+  uint8_t *data;
+  xoff_t blkno;
+  usize_t len;
+  uint64_t last_used; /* 0 = empty slot */
+} ffi_src_block;
+
+typedef struct {
+  ffi_src_block blocks[FFI_SRC_CACHE_BLOCKS];
+  uint64_t clock;
+} ffi_src_cache;
+
+static void cache_free(ffi_src_cache *c) {
+  for (int i = 0; i < FFI_SRC_CACHE_BLOCKS; i++) {
+    free(c->blocks[i].data);
+    c->blocks[i].data = NULL;
+  }
+}
+
+/* Points source->curblk at block `blkno`, reading it if not cached.
+ * Returns 0 on success, -1 on a seek/read error. */
+static int cache_get(ffi_src_cache *c, FILE *src, xd3_source *source,
+                     xoff_t blkno) {
+  ffi_src_block *slot = NULL;
+  for (int i = 0; i < FFI_SRC_CACHE_BLOCKS; i++) {
+    ffi_src_block *b = &c->blocks[i];
+    if (b->last_used != 0 && b->blkno == blkno) {
+      slot = b;
+      break;
+    }
+  }
+  if (slot == NULL) {
+    /* Evict the least recently used (or an empty) slot. */
+    slot = &c->blocks[0];
+    for (int i = 1; i < FFI_SRC_CACHE_BLOCKS; i++) {
+      if (c->blocks[i].last_used < slot->last_used) slot = &c->blocks[i];
+    }
+    if (slot->data == NULL) {
+      slot->data = (uint8_t *)malloc(FFI_SRC_BLKSIZE);
+      if (slot->data == NULL) return -1;
+    }
+    if (FFI_SEEK64(src, (xoff_t)FFI_SRC_BLKSIZE * blkno) != 0) return -1;
+    slot->len = (usize_t)fread(slot->data, 1, FFI_SRC_BLKSIZE, src);
+    if (slot->len < FFI_SRC_BLKSIZE && ferror(src)) return -1;
+    slot->blkno = blkno;
+  }
+  slot->last_used = ++c->clock;
+  source->curblk = slot->data;
+  source->onblk = slot->len;
+  source->curblkno = blkno;
+  return 0;
+}
+
+static int decode_stream(FILE *in, FILE *src, FILE *out, int ignore_checksum) {
+  int ret = XDELTA3_FFI_OK;
+  int done = 0;
   xd3_stream stream;
   xd3_config config;
   xd3_source source;
-  void *input_buf;
-  int input_buf_read;
+  ffi_src_cache cache;
+  uint8_t *input_buf = NULL;
+  usize_t input_buf_read;
 
   memset(&stream, 0, sizeof(stream));
   memset(&source, 0, sizeof(source));
+  memset(&cache, 0, sizeof(cache));
 
   xd3_init_config(&config, 0);
-  config.winsize = BUFFER_SIZE;
+  config.winsize = FFI_IO_BUFSIZE;
   if (ignore_checksum) {
     config.flags |= XD3_ADLER32_NOVER;
   }
-  xd3_config_stream(&stream, &config);
-
-  source.blksize = BUFFER_SIZE;
-  source.curblk = malloc(source.blksize);
-  if (!source.curblk) {
-    xd3_free_stream(&stream);
-    return XDELTA3_FFI_ERR_OPEN_ROM;
-  }
-
-  if (fseek(src, 0, SEEK_SET)) {
-    free((void *)source.curblk);
-    xd3_free_stream(&stream);
-    return XDELTA3_FFI_ERR_OPEN_ROM;
-  }
-  source.onblk = fread((void *)source.curblk, 1, source.blksize, src);
-  source.curblkno = 0;
-  xd3_set_source(&stream, &source);
-
-  input_buf = malloc(BUFFER_SIZE);
-  if (!input_buf) {
-    free((void *)source.curblk);
-    xd3_free_stream(&stream);
+  if (xd3_config_stream(&stream, &config) != 0) {
     return XDELTA3_FFI_ERR_OPEN_PATCH;
   }
-  fseek(in, 0, SEEK_SET);
 
-  do {
-    input_buf_read = fread(input_buf, 1, BUFFER_SIZE, in);
-    if (input_buf_read < BUFFER_SIZE) {
+  input_buf = (uint8_t *)malloc(FFI_IO_BUFSIZE);
+  if (input_buf == NULL) {
+    ret = XDELTA3_FFI_ERR_OPEN_PATCH;
+    goto cleanup;
+  }
+
+  source.blksize = FFI_SRC_BLKSIZE;
+  if (cache_get(&cache, src, &source, 0) != 0) {
+    ret = XDELTA3_FFI_ERR_OPEN_ROM;
+    goto cleanup;
+  }
+  xd3_set_source(&stream, &source);
+
+  if (FFI_SEEK64(in, 0) != 0) {
+    ret = XDELTA3_FFI_ERR_OPEN_PATCH;
+    goto cleanup;
+  }
+
+  while (!done) {
+    input_buf_read = (usize_t)fread(input_buf, 1, FFI_IO_BUFSIZE, in);
+    if (input_buf_read < FFI_IO_BUFSIZE) {
+      if (ferror(in)) {
+        ret = XDELTA3_FFI_ERR_OPEN_PATCH;
+        goto cleanup;
+      }
       xd3_set_flags(&stream, XD3_FLUSH | stream.flags);
+      done = 1;
     }
     xd3_avail_input(&stream, input_buf, input_buf_read);
 
-  process:
-    ret = xd3_decode_input(&stream);
-
-    switch (ret) {
-      case XD3_INPUT:
-        continue;
-
-      case XD3_OUTPUT:
-        r = fwrite(stream.next_out, 1, stream.avail_out, out);
-        if (r != (int)stream.avail_out) {
-          free(input_buf);
-          free((void *)source.curblk);
-          xd3_close_stream(&stream);
-          xd3_free_stream(&stream);
-          return XDELTA3_FFI_ERR_OPEN_OUTPUT;
-        }
-        xd3_consume_output(&stream);
-        goto process;
-
-      case XD3_GETSRCBLK:
-        if (fseek(src, source.blksize * source.getblkno, SEEK_SET)) {
-          free(input_buf);
-          free((void *)source.curblk);
-          xd3_close_stream(&stream);
-          xd3_free_stream(&stream);
-          return XDELTA3_FFI_ERR_OPEN_ROM;
-        }
-        source.onblk = fread((void *)source.curblk, 1, source.blksize, src);
-        source.curblkno = source.getblkno;
-        goto process;
-
-      case XD3_GOTHEADER:
-      case XD3_WINSTART:
-      case XD3_WINFINISH:
-        goto process;
-
-      default:
-        free(input_buf);
-        free((void *)source.curblk);
-        if (stream.msg != NULL &&
-            strcmp(stream.msg, "target window checksum mismatch") == 0) {
-          xd3_close_stream(&stream);
-          xd3_free_stream(&stream);
-          return XDELTA3_FFI_ERR_WRONG_CHECKSUM;
-        }
-        xd3_close_stream(&stream);
-        xd3_free_stream(&stream);
-        return ret;
+    for (;;) {
+      int r = xd3_decode_input(&stream);
+      if (r == XD3_INPUT) break;
+      switch (r) {
+        case XD3_OUTPUT:
+          if (fwrite(stream.next_out, 1, stream.avail_out, out) !=
+              stream.avail_out) {
+            ret = XDELTA3_FFI_ERR_OPEN_OUTPUT;
+            goto cleanup;
+          }
+          xd3_consume_output(&stream);
+          break;
+        case XD3_GETSRCBLK:
+          if (cache_get(&cache, src, &source, source.getblkno) != 0) {
+            ret = XDELTA3_FFI_ERR_OPEN_ROM;
+            goto cleanup;
+          }
+          break;
+        case XD3_GOTHEADER:
+        case XD3_WINSTART:
+        case XD3_WINFINISH:
+          break;
+        default:
+          if (stream.msg != NULL &&
+              strcmp(stream.msg, "target window checksum mismatch") == 0) {
+            ret = XDELTA3_FFI_ERR_WRONG_CHECKSUM;
+          } else {
+            ret = r;
+          }
+          goto cleanup;
+      }
     }
-  } while (input_buf_read == BUFFER_SIZE);
+  }
 
-  free(input_buf);
-  free((void *)source.curblk);
+cleanup:
   xd3_close_stream(&stream);
   xd3_free_stream(&stream);
-  return XDELTA3_FFI_OK;
+  cache_free(&cache);
+  free(input_buf);
+  return ret;
 }
 
 FFI_PLUGIN_EXPORT int xdelta3_apply(const char *patch_path,
@@ -166,7 +221,7 @@ FFI_PLUGIN_EXPORT int xdelta3_apply(const char *patch_path,
   /* Large stdio buffers cut syscall overhead; the decoder already reads and
    * writes in big blocks. */
   setvbuf(patch, NULL, _IOFBF, 1 << 20);
-  setvbuf(rom, NULL, _IOFBF, 1 << 20);
+  setvbuf(rom, NULL, _IONBF, 0); /* the block cache does its own buffering */
   setvbuf(out, NULL, _IOFBF, 1 << 22);
 
   int ret = decode_stream(patch, rom, out, ignore_checksum);

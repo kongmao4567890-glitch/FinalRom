@@ -43,7 +43,7 @@ class EbpPatcher extends RomPatcher {
       patchFile: patchFile,
       romFile: romFile,
       outputFile: outputFile,
-    );
+    )..onProgress = onProgress;
     await ips.apply(ignoreChecksum: ignoreChecksum);
 
     // EBP, like IPS, carries no embedded checksums.
