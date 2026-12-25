@@ -18,6 +18,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 /* xdelta3 build configuration: must be set before including the headers. */
 #if defined(_WIN64) || defined(__LP64__) || defined(__x86_64__) || defined(__aarch64__)
@@ -39,6 +42,31 @@
 #else
 #define FFI_SEEK64(f, off) fseeko((f), (off_t)(off), SEEK_SET)
 #endif
+
+/* Opens a file given its UTF-8 path (what Dart passes). On Windows, fopen
+ * decodes the path with the ANSI code page, so names containing e.g. Chinese
+ * characters could not be opened; go through the wide-character API there. */
+static FILE *open_utf8(const char *path, const char *mode) {
+#if defined(_WIN32)
+  FILE *file = NULL;
+  wchar_t wide_mode[8];
+  wchar_t *wide_path;
+  int len = MultiByteToWideChar(CP_UTF8, 0, path, -1, NULL, 0);
+  if (len <= 0 ||
+      MultiByteToWideChar(CP_UTF8, 0, mode, -1, wide_mode, 8) <= 0) {
+    return NULL;
+  }
+  wide_path = (wchar_t *)malloc((size_t)len * sizeof(wchar_t));
+  if (wide_path == NULL) return NULL;
+  if (MultiByteToWideChar(CP_UTF8, 0, path, -1, wide_path, len) > 0) {
+    file = _wfopen(wide_path, wide_mode);
+  }
+  free(wide_path);
+  return file;
+#else
+  return fopen(path, mode);
+#endif
+}
 
 /* Source-file block cache. xdelta3 asks for one source block at a time
  * (XD3_GETSRCBLK); a patch's copy instructions can jump around the source, so
@@ -202,16 +230,16 @@ FFI_PLUGIN_EXPORT int xdelta3_apply(const char *patch_path,
                                     const char *rom_path,
                                     const char *output_path,
                                     int ignore_checksum) {
-  FILE *patch = fopen(patch_path, "rb");
+  FILE *patch = open_utf8(patch_path, "rb");
   if (!patch) {
     return XDELTA3_FFI_ERR_OPEN_PATCH;
   }
-  FILE *rom = fopen(rom_path, "rb");
+  FILE *rom = open_utf8(rom_path, "rb");
   if (!rom) {
     fclose(patch);
     return XDELTA3_FFI_ERR_OPEN_ROM;
   }
-  FILE *out = fopen(output_path, "wb");
+  FILE *out = open_utf8(output_path, "wb");
   if (!out) {
     fclose(patch);
     fclose(rom);
