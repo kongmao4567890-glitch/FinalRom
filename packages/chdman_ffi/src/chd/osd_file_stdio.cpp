@@ -7,6 +7,8 @@
 
 #include "osdfile.h"
 
+#include "utf8_stdio.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <cerrno>
@@ -25,6 +27,35 @@
 #define fseek64 fseeko
 #define ftrunc(fd, len) ftruncate((fd), (len))
 #define fileno_portable fileno
+#endif
+
+#if defined(_WIN32)
+#include <windows.h>
+
+static bool utf8_to_wide(const char *text, std::wstring &out) {
+  int const len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, nullptr, 0);
+  if (len <= 0) return false;
+  out.resize(static_cast<std::size_t>(len));
+  if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, &out[0], len) <= 0) return false;
+  out.resize(static_cast<std::size_t>(len) - 1);  // drop the terminator
+  return true;
+}
+
+std::FILE *fopen_utf8(const char *path, const char *mode) {
+  std::wstring wide_path, wide_mode;
+  if (utf8_to_wide(path, wide_path) && utf8_to_wide(mode, wide_mode))
+    return _wfopen(wide_path.c_str(), wide_mode.c_str());
+  return std::fopen(path, mode);
+}
+
+int remove_utf8(const char *path) {
+  std::wstring wide_path;
+  if (utf8_to_wide(path, wide_path)) return _wremove(wide_path.c_str());
+  return std::remove(path);
+}
+#else
+std::FILE *fopen_utf8(const char *path, const char *mode) { return std::fopen(path, mode); }
+int remove_utf8(const char *path) { return std::remove(path); }
 #endif
 
 namespace {
@@ -86,13 +117,13 @@ std::error_condition osd_file::open(std::string const &path, std::uint32_t openf
   std::FILE *fp = nullptr;
   if (!wants_write) {
     mode = "rb";
-    fp = std::fopen(path.c_str(), mode);
+    fp = fopen_utf8(path.c_str(), mode);
   } else if (wants_create) {
     // Open for read+write, creating (and truncating) the file.
-    fp = std::fopen(path.c_str(), "wb+");
+    fp = fopen_utf8(path.c_str(), "wb+");
   } else {
     // Open existing for read+write without truncating.
-    fp = std::fopen(path.c_str(), "rb+");
+    fp = fopen_utf8(path.c_str(), "rb+");
   }
   if (!fp) return std::error_condition(errno ? errno : ENOENT, std::generic_category());
 
@@ -114,7 +145,7 @@ std::error_condition osd_file::openpty(ptr &file, std::string &name) noexcept {
 }
 
 std::error_condition osd_file::remove(std::string const &filename) noexcept {
-  if (std::remove(filename.c_str()) != 0)
+  if (remove_utf8(filename.c_str()) != 0)
     return std::error_condition(errno, std::generic_category());
   return std::error_condition();
 }

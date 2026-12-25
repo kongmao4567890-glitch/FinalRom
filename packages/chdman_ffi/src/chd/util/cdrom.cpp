@@ -23,6 +23,7 @@
 #include "osdfile.h"
 #include "path.h"
 #include "strformat.h"
+#include "../utf8_stdio.h"
 
 #include <cassert>
 #include <cstdlib>
@@ -1849,7 +1850,7 @@ std::error_condition cdrom_file::parse_nero(std::string_view tocfname, toc &outt
 
 	std::string path = std::string(tocfname);
 
-	FILE *infile = fopen(path.c_str(), "rb");
+	FILE *infile = fopen_utf8(path.c_str(), "rb");
 	if (!infile)
 	{
 		return std::error_condition(errno, std::generic_category());
@@ -2028,7 +2029,7 @@ std::error_condition cdrom_file::parse_iso(std::string_view tocfname, toc &outto
 {
 	std::string path = std::string(tocfname);
 
-	FILE *infile = fopen(path.c_str(), "rb");
+	FILE *infile = fopen_utf8(path.c_str(), "rb");
 	if (!infile)
 	{
 		return std::error_condition(errno, std::generic_category());
@@ -2120,7 +2121,7 @@ std::error_condition cdrom_file::parse_gdi(std::string_view tocfname, toc &outto
 
 	std::string path = std::string(tocfname);
 
-	FILE *infile = fopen(path.c_str(), "rt");
+	FILE *infile = fopen_utf8(path.c_str(), "rt");
 	if (!infile)
 	{
 		return std::error_condition(errno, std::generic_category());
@@ -2345,7 +2346,7 @@ std::error_condition cdrom_file::parse_cue(std::string_view tocfname, toc &outto
 	bool is_multibin = false;
 	int leadin = -1;
 
-	FILE *infile = fopen(path.c_str(), "rt");
+	FILE *infile = fopen_utf8(path.c_str(), "rt");
 	if (!infile)
 	{
 		return std::error_condition(errno, std::generic_category());
@@ -2864,7 +2865,7 @@ bool cdrom_file::is_gdicue(std::string_view tocfname)
 	bool has_rem_highdensity = false;
 	std::string path = std::string(tocfname);
 
-	FILE *infile = fopen(path.c_str(), "rt");
+	FILE *infile = fopen_utf8(path.c_str(), "rt");
 	if (!infile)
 	{
 		return false;
@@ -2947,7 +2948,7 @@ std::error_condition cdrom_file::parse_toc(std::string_view tocfname, toc &outto
 
 	std::string path = std::string(tocfname);
 
-	FILE *infile = fopen(path.c_str(), "rt");
+	FILE *infile = fopen_utf8(path.c_str(), "rt");
 	if (!infile)
 	{
 		return std::error_condition(errno, std::generic_category());

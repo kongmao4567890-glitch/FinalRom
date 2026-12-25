@@ -82,8 +82,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -934,114 +931,652 @@ abstract class AppLocalizations {
   /// **'Leave empty for default'**
   String get chdHunkHelper;
 
+  /// No description provided for @headingAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Localization'**
   String get headingAppearance;
+
+  /// No description provided for @headingProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing Options'**
   String get headingProcessing;
+
+  /// No description provided for @headingPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
   String get headingPerformance;
+
+  /// No description provided for @heading3ds.
+  ///
+  /// In en, this message translates to:
+  /// **'3DS Options'**
   String get heading3ds;
+
+  /// No description provided for @headingPatcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Patcher Options'**
   String get headingPatcher;
+
+  /// No description provided for @headingChd.
+  ///
+  /// In en, this message translates to:
+  /// **'CHD Options'**
   String get headingChd;
+
+  /// No description provided for @headingSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch Options'**
   String get headingSwitch;
+
+  /// No description provided for @headingSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System & About'**
   String get headingSystem;
+
+  /// No description provided for @themeAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme Accent Color'**
   String get themeAccentColor;
+
+  /// No description provided for @themeAccentColorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a custom seed color for the app theme'**
   String get themeAccentColorDesc;
+
+  /// No description provided for @performancePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance preset'**
   String get performancePreset;
+
+  /// No description provided for @presetWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak device'**
   String get presetWeak;
+
+  /// No description provided for @presetBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
   String get presetBalanced;
+
+  /// No description provided for @presetHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High performance'**
   String get presetHigh;
+
+  /// No description provided for @presetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
   String get presetCustom;
+
+  /// No description provided for @presetWeakDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Low RAM/CPU use for entry-level phones; caps parallelism.'**
   String get presetWeakDesc;
+
+  /// No description provided for @presetBalancedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensible balance of speed and resource use for most devices.'**
   String get presetBalancedDesc;
+
+  /// No description provided for @presetHighDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses all CPU cores for fastest conversions on desktops/strong phones.'**
   String get presetHighDesc;
+
+  /// No description provided for @presetCustomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the individual values set below.'**
   String get presetCustomDesc;
+
+  /// No description provided for @presetTunedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuned automatically per ROM — the manual values below are ignored.'**
   String get presetTunedNote;
+
+  /// No description provided for @compressionCodecsCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
   String get compressionCodecsCustom;
+
+  /// No description provided for @cpuThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU threads (-np)'**
   String get cpuThreads;
+
+  /// No description provided for @allCores.
+  ///
+  /// In en, this message translates to:
+  /// **'All available cores'**
   String get allCores;
+
+  /// No description provided for @threadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} thread(s)'**
   String threadCount(int count);
+
+  /// No description provided for @hunkSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Hunk size (-hs)'**
   String get hunkSize;
+
+  /// No description provided for @hunkSizeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
   String get hunkSizeDefault;
+
+  /// No description provided for @zstdThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Zstandard threads'**
   String get zstdThreads;
+
+  /// No description provided for @zstdThreadsDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (cores - 2)'**
   String get zstdThreadsDefault;
+
+  /// No description provided for @ioChunkSize.
+  ///
+  /// In en, this message translates to:
+  /// **'I/O Chunk Size'**
   String get ioChunkSize;
+
+  /// No description provided for @ioChunkSizeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
   String ioChunkSizeUnit(int size);
+
+  /// No description provided for @parallelNca.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel NCA Compression'**
   String get parallelNca;
+
+  /// No description provided for @parallelNcaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Compress multiple NCAs in parallel using isolates'**
   String get parallelNcaDesc;
+
+  /// No description provided for @nszBenchmark.
+  ///
+  /// In en, this message translates to:
+  /// **'NSZ Performance Benchmark'**
   String get nszBenchmark;
+
+  /// No description provided for @nszBenchmarkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Test and compare NSZ compression settings'**
   String get nszBenchmarkDesc;
+
+  /// No description provided for @exportLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Export App Logs'**
   String get exportLogs;
+
+  /// No description provided for @exportLogsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Export logs to help debug issues'**
   String get exportLogsDesc;
+
+  /// No description provided for @logsExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs exported from {path}'**
   String logsExported(String path);
+
+  /// No description provided for @noLogsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs available yet'**
   String get noLogsYet;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits & Acknowledgments'**
   String get credits;
+
+  /// No description provided for @creditsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View open source licenses'**
   String get creditsSubtitle;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
   String get close;
+
+  /// No description provided for @allFilesAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'All-files storage access'**
   String get allFilesAccess;
+
+  /// No description provided for @allFilesGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted — the app can read and write ROMs anywhere on the device.'**
   String get allFilesGranted;
+
+  /// No description provided for @allFilesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required to read and write ROMs outside the app folder.'**
   String get allFilesRequired;
+
+  /// No description provided for @granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
   String get granted;
+
+  /// No description provided for @grant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant'**
   String get grant;
 
+  /// No description provided for @bmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NSZ Performance Benchmark'**
   String get bmTitle;
+
+  /// No description provided for @bmSetupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Setup Files'**
   String get bmSetupFiles;
+
+  /// No description provided for @bmInputNsp.
+  ///
+  /// In en, this message translates to:
+  /// **'Input NSP File'**
   String get bmInputNsp;
+
+  /// No description provided for @bmInputNspHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an NSP game file to compress'**
   String get bmInputNspHint;
+
+  /// No description provided for @bmKeysFile.
+  ///
+  /// In en, this message translates to:
+  /// **'prod.keys File'**
   String get bmKeysFile;
+
+  /// No description provided for @bmKeysFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select prod.keys keys file'**
   String get bmKeysFileHint;
+
+  /// No description provided for @bmConfigureParams.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Configure Parameters'**
   String get bmConfigureParams;
+
+  /// No description provided for @bmReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
   String get bmReset;
+
+  /// No description provided for @bmZstdThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Zstandard Threads'**
   String get bmZstdThreads;
+
+  /// No description provided for @bmZstdDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (cores - 2)'**
   String get bmZstdDefault;
+
+  /// No description provided for @bmZstdAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
   String get bmZstdAuto;
+
+  /// No description provided for @bmIoChunkSize.
+  ///
+  /// In en, this message translates to:
+  /// **'I/O Chunk Size'**
   String get bmIoChunkSize;
+
+  /// No description provided for @bmParallelNca.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel NCA Compression'**
   String get bmParallelNca;
+
+  /// No description provided for @bmParallelNcaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Compress multiple NCAs in parallel background isolates'**
   String get bmParallelNcaDesc;
+
+  /// No description provided for @bmStartBenchmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Benchmark'**
   String get bmStartBenchmark;
+
+  /// No description provided for @bmCancelBenchmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Benchmark'**
   String get bmCancelBenchmark;
+
+  /// No description provided for @bmStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
   String get bmStatusIdle;
+
+  /// No description provided for @bmStatusInitializing.
+  ///
+  /// In en, this message translates to:
+  /// **'Initializing...'**
   String get bmStatusInitializing;
+
+  /// No description provided for @bmStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed successfully!'**
   String get bmStatusCompleted;
+
+  /// No description provided for @bmStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
   String get bmStatusFailed;
+
+  /// No description provided for @bmStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
   String get bmStatusCancelled;
+
+  /// No description provided for @bmResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark Results'**
   String get bmResults;
+
+  /// No description provided for @bmCopyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Report'**
   String get bmCopyReport;
+
+  /// No description provided for @bmReportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark report copied to clipboard'**
   String get bmReportCopied;
+
+  /// No description provided for @bmTotalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Time'**
   String get bmTotalTime;
+
+  /// No description provided for @bmOriginalSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Size'**
   String get bmOriginalSize;
+
+  /// No description provided for @bmCompressedSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressed Size'**
   String get bmCompressedSize;
+
+  /// No description provided for @bmSavingsRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings Ratio'**
   String get bmSavingsRatio;
+
+  /// No description provided for @bmLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
   String get bmLog;
+
+  /// No description provided for @bmCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
   String get bmCopy;
+
+  /// No description provided for @bmLogCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log copied to clipboard'**
   String get bmLogCopied;
+
+  /// No description provided for @bmTerminalIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal idle. Press Start Benchmark.'**
   String get bmTerminalIdle;
+
+  /// No description provided for @bmHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark History'**
   String get bmHistory;
+
+  /// No description provided for @bmHistoryClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
   String get bmHistoryClear;
+
+  /// No description provided for @bmSavingsPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% savings'**
   String bmSavingsPercent(num percent);
+
+  /// No description provided for @bmDurationIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {seconds}s'**
   String bmDurationIn(int seconds);
+
+  /// No description provided for @bmConfigLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Config: {config}'**
   String bmConfigLine(String config);
+
+  /// No description provided for @bmParallel.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallel'**
   String get bmParallel;
+
+  /// No description provided for @bmSequential.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequential'**
   String get bmSequential;
+
+  /// No description provided for @bmReuseSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reuse settings from this run'**
   String get bmReuseSettings;
+
+  /// No description provided for @bmSystemInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'System: {os} ({version}) • {cores} CPU Cores'**
   String bmSystemInfo(String os, String version, int cores);
+
+  /// No description provided for @bmEtaRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s remaining'**
   String bmEtaRemaining(int seconds);
+
+  /// No description provided for @bmStatusPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
   String bmStatusPrefix(String status);
+
+  /// No description provided for @bmSelectBothFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select both input file and keys file.'**
   String get bmSelectBothFiles;
+
+  /// No description provided for @bmDropFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop .nsp or .keys files here'**
   String get bmDropFiles;
+
+  /// No description provided for @fpSelectStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Storage'**
   String get fpSelectStorage;
+
+  /// No description provided for @fpInternalStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal Storage'**
   String get fpInternalStorage;
+
+  /// No description provided for @fpRemovableStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Removable Storage ({id})'**
   String fpRemovableStorage(String id);
+
+  /// No description provided for @fpGoUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Go up'**
   String get fpGoUp;
+
+  /// No description provided for @fpNoStorageVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage volumes found.'**
   String get fpNoStorageVolumes;
+
+  /// No description provided for @fpNoMatchingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No {ext} files in this folder.'**
   String fpNoMatchingFiles(String ext);
+
+  /// No description provided for @fpFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty.'**
   String get fpFolderEmpty;
+
+  /// No description provided for @fpSelectFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select this folder'**
   String get fpSelectFolder;
+
+  /// No description provided for @fpSelectCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Select ({count})'**
   String fpSelectCount(int count);
+
+  /// No description provided for @fpPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied — cannot read this folder.'**
   String get fpPermissionDenied;
+
+  /// No description provided for @fpCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open folder: {error}'**
   String fpCouldNotOpen(String error);
+
+  /// No description provided for @fpSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select All'**
   String get fpSelectAll;
+
+  /// No description provided for @fpDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect All'**
   String get fpDeselectAll;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
   String version(String version);
+
+  /// No description provided for @errUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown error'**
   String get errUnknown;
+
+  /// No description provided for @errKeysNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'prod.keys file not found at \"{path}\".'**
   String errKeysNotFound(String path);
+
+  /// No description provided for @errBatchCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
   String get errBatchCancelled;
 
   /// No description provided for @tabArchive.
@@ -1067,6 +1602,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop a .zip / .gz / .zst file here'**
   String get archiveDecompressHint;
+
+  /// No description provided for @creditMame.
+  ///
+  /// In en, this message translates to:
+  /// **'For the chdman utility used in CHD creation and extraction.'**
+  String get creditMame;
+
+  /// No description provided for @creditUniPatcher.
+  ///
+  /// In en, this message translates to:
+  /// **'The ROM patcher module (IPS, UPS, BPS, APS, PPF, EBP, DPS, xdelta dispatch, checksums) is ported from UniPatcher.'**
+  String get creditUniPatcher;
+
+  /// No description provided for @creditNsz.
+  ///
+  /// In en, this message translates to:
+  /// **'For the NSZ Python implementation used to design the Switch NSZ compressor.'**
+  String get creditNsz;
+
+  /// No description provided for @creditXdelta.
+  ///
+  /// In en, this message translates to:
+  /// **'For the xdelta delta compression format and reference implementation.'**
+  String get creditXdelta;
+
+  /// No description provided for @creditZstd.
+  ///
+  /// In en, this message translates to:
+  /// **'For the Zstandard compression library used to compress NSZ archives.'**
+  String get creditZstd;
+
+  /// No description provided for @creditB3ds.
+  ///
+  /// In en, this message translates to:
+  /// **'For the b3DSDecrypt/Encrypt scripts upon which the 3DS decryption and encryption logic is based.'**
+  String get creditB3ds;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
 }
 
 class _AppLocalizationsDelegate
@@ -1079,8 +1656,14 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'es', 'fr', 'ja', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'en',
+    'es',
+    'fr',
+    'ja',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

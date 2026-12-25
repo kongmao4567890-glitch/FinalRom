@@ -29,6 +29,7 @@
 #include "corefile.h"
 #include "coretmpl.h"
 #include "ioprocs.h"
+#include "chd/utf8_stdio.h"
 
 namespace {
 
@@ -45,7 +46,7 @@ void set_last_error(const std::error_condition &condition) {
 
 bool file_exists(const char *path) {
   if (!path) return false;
-  FILE *probe = std::fopen(path, "rb");
+  FILE *probe = fopen_utf8(path, "rb");
   if (!probe) return false;
   std::fclose(probe);
   return true;
@@ -311,7 +312,7 @@ FFI_PLUGIN_EXPORT int chdman_create_cd_ex(const char *input_path, const char *ou
   if (!file_exists(input_path)) return CHDMAN_FFI_ERR_OPEN_INPUT;
   const int force = options ? options->force : 0;
   if (!force && file_exists(output_chd_path)) return CHDMAN_FFI_ERR_OUTPUT_EXISTS;
-  if (force && file_exists(output_chd_path)) std::remove(output_chd_path);
+  if (force && file_exists(output_chd_path)) remove_utf8(output_chd_path);
 
   if (progress_permille) *progress_permille = 0;
 
@@ -360,19 +361,19 @@ FFI_PLUGIN_EXPORT int chdman_create_cd_ex(const char *input_path, const char *ou
     // Destroy the compressor first so its worker threads stop and the output
     // file handle is released before we (possibly) delete a partial .chd.
     chd.reset();
-    if (rc != CHDMAN_FFI_OK) std::remove(output_chd_path);
+    if (rc != CHDMAN_FFI_OK) remove_utf8(output_chd_path);
     return rc;
   } catch (const std::error_condition &condition) {
     set_last_error(condition);
-    std::remove(output_chd_path);
+    remove_utf8(output_chd_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   } catch (const std::exception &ex) {
     set_last_error(ex.what());
-    std::remove(output_chd_path);
+    remove_utf8(output_chd_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   } catch (...) {
     set_last_error("unknown native exception");
-    std::remove(output_chd_path);
+    remove_utf8(output_chd_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   }
 }
@@ -392,7 +393,7 @@ FFI_PLUGIN_EXPORT int chdman_create_dvd_ex(const char *input_path, const char *o
   if (!file_exists(input_path)) return CHDMAN_FFI_ERR_OPEN_INPUT;
   const int force = options ? options->force : 0;
   if (!force && file_exists(output_chd_path)) return CHDMAN_FFI_ERR_OUTPUT_EXISTS;
-  if (force && file_exists(output_chd_path)) std::remove(output_chd_path);
+  if (force && file_exists(output_chd_path)) remove_utf8(output_chd_path);
 
   if (progress_permille) *progress_permille = 0;
 
@@ -438,19 +439,19 @@ FFI_PLUGIN_EXPORT int chdman_create_dvd_ex(const char *input_path, const char *o
     // Destroy the compressor first so its worker threads stop (and stop touching
     // input_file) and the output handle is released before any partial cleanup.
     chd.reset();
-    if (rc != CHDMAN_FFI_OK) std::remove(output_chd_path);
+    if (rc != CHDMAN_FFI_OK) remove_utf8(output_chd_path);
     return rc;
   } catch (const std::error_condition &condition) {
     set_last_error(condition);
-    std::remove(output_chd_path);
+    remove_utf8(output_chd_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   } catch (const std::exception &ex) {
     set_last_error(ex.what());
-    std::remove(output_chd_path);
+    remove_utf8(output_chd_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   } catch (...) {
     set_last_error("unknown native exception");
-    std::remove(output_chd_path);
+    remove_utf8(output_chd_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   }
 }
@@ -571,8 +572,8 @@ FFI_PLUGIN_EXPORT int chdman_extract_cd_ex(const char *input_chd_path, const cha
       // Release the output handles before deleting the partial .cue/.bin.
       cue_file.reset();
       bin_file.reset();
-      std::remove(output_cue_path);
-      std::remove(output_bin_path);
+      remove_utf8(output_cue_path);
+      remove_utf8(output_bin_path);
       return CHDMAN_FFI_ERR_CANCELLED;
     }
 
@@ -662,7 +663,7 @@ FFI_PLUGIN_EXPORT int chdman_extract_dvd_ex(const char *input_chd_path, const ch
     if (result != CHDMAN_FFI_OK) {
       // Release the handle before deleting the partial/cancelled .iso.
       iso_file.reset();
-      std::remove(output_iso_path);
+      remove_utf8(output_iso_path);
       return result;
     }
 
@@ -671,17 +672,17 @@ FFI_PLUGIN_EXPORT int chdman_extract_dvd_ex(const char *input_chd_path, const ch
   } catch (const std::error_condition &condition) {
     set_last_error(condition);
     iso_file.reset();
-    std::remove(output_iso_path);
+    remove_utf8(output_iso_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   } catch (const std::exception &ex) {
     set_last_error(ex.what());
     iso_file.reset();
-    std::remove(output_iso_path);
+    remove_utf8(output_iso_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   } catch (...) {
     set_last_error("unknown native exception");
     iso_file.reset();
-    std::remove(output_iso_path);
+    remove_utf8(output_iso_path);
     return CHDMAN_FFI_ERR_INTERNAL;
   }
 }

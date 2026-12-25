@@ -17,6 +17,7 @@ import '../switch/keys.dart';
 import '../switch/nsz_archive.dart';
 import '../l10n/app_localizations.dart';
 import 'android_file_picker.dart';
+import 'localize_message.dart';
 
 class _BenchmarkParams {
   final String inputPath;
@@ -200,8 +201,10 @@ class _NszBenchmarkScreenState extends State<NszBenchmarkScreen> {
   }
 
   void _log(String message) {
+    if (!mounted) return;
+    final text = localizeMessage(context, message);
     setState(() {
-      _logs.add('[${DateTime.now().toLocal().toString().split(' ').last.substring(0, 8)}] $message');
+      _logs.add('[${DateTime.now().toLocal().toString().split(' ').last.substring(0, 8)}] $text');
     });
     // Auto-scroll to bottom
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -288,7 +291,7 @@ class _NszBenchmarkScreenState extends State<NszBenchmarkScreen> {
 
           setState(() {
             _progress = frac;
-            _statusMessage = msg;
+            _statusMessage = localizeMessage(context, msg);
             _speedMBs = speed;
             _etaText = eta;
           });

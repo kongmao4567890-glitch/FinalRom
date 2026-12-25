@@ -15,6 +15,7 @@ import 'android_file_picker.dart';
 import 'app_spacing.dart';
 import 'theme.dart';
 import 'dart:io';
+import 'localize_message.dart';
 
 class PatcherTab extends StatefulWidget {
   const PatcherTab({super.key});
@@ -234,7 +235,7 @@ class _PatcherTabState extends State<PatcherTab> {
                                             else
                                               Icon(Icons.remove_circle_outline, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 20),
                                             const SizedBox(width: 8),
-                                            Text(check.label),
+                                            Text(localizeMessage(context, check.label)),
                                             const Spacer(),
                                             if (check.outcome == CheckOutcome.passed)
                                               Text(loc.checkOutcomePassed, style: TextStyle(color: context.semantic.success))

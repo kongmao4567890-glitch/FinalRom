@@ -12,6 +12,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 #define ARCHIVE_FFI_BLOCK (1 << 20) /* 1 MiB streaming buffer */
 
@@ -27,9 +30,50 @@ static const char *base_name(const char *path)
   return name;
 }
 
+/* Opens a file given its UTF-8 path (what Dart passes); on Windows plain fopen
+ * would decode it with the ANSI code page and fail on e.g. Chinese names. */
+static FILE *open_utf8(const char *path, const char *mode)
+{
+#if defined(_WIN32)
+  FILE *file = NULL;
+  wchar_t wide_mode[8];
+  wchar_t *wide_path;
+  int len = MultiByteToWideChar(CP_UTF8, 0, path, -1, NULL, 0);
+  if (len <= 0 || MultiByteToWideChar(CP_UTF8, 0, mode, -1, wide_mode, 8) <= 0)
+    return NULL;
+  wide_path = (wchar_t *)malloc((size_t)len * sizeof(wchar_t));
+  if (wide_path == NULL)
+    return NULL;
+  if (MultiByteToWideChar(CP_UTF8, 0, path, -1, wide_path, len) > 0)
+    file = _wfopen(wide_path, wide_mode);
+  free(wide_path);
+  return file;
+#else
+  return fopen(path, mode);
+#endif
+}
+
+static void remove_utf8(const char *path)
+{
+#if defined(_WIN32)
+  wchar_t *wide_path;
+  int len = MultiByteToWideChar(CP_UTF8, 0, path, -1, NULL, 0);
+  if (len <= 0)
+    return;
+  wide_path = (wchar_t *)malloc((size_t)len * sizeof(wchar_t));
+  if (wide_path == NULL)
+    return;
+  if (MultiByteToWideChar(CP_UTF8, 0, path, -1, wide_path, len) > 0)
+    _wremove(wide_path);
+  free(wide_path);
+#else
+  remove(path);
+#endif
+}
+
 static long long file_size_of(const char *path)
 {
-  FILE *file = fopen(path, "rb");
+  FILE *file = open_utf8(path, "rb");
   if (file == NULL)
     return -1;
 #if defined(_WIN32)
@@ -143,7 +187,7 @@ FFI_PLUGIN_EXPORT int archive_compress_ex(const char *input_path,
   }
   output_opened = 1;
 
-  in = fopen(input_path, "rb");
+  in = open_utf8(input_path, "rb");
   if (in == NULL)
   {
     result = ARCHIVE_FFI_ERR_OPEN_INPUT;
@@ -206,7 +250,7 @@ cleanup:
     archive_write_close(out);
   archive_write_free(out);
   if (result != ARCHIVE_FFI_OK)
-    remove(output_path);
+    remove_utf8(output_path);
   return result;
 }
 
@@ -311,7 +355,7 @@ static int extract_raw(struct archive *reader, const char *output_path,
     return ARCHIVE_FFI_ERR_FORMAT;
   }
 
-  FILE *out = fopen(output_path, "wb");
+  FILE *out = open_utf8(output_path, "wb");
   if (out == NULL)
     return ARCHIVE_FFI_ERR_OPEN_OUTPUT;
 
@@ -400,7 +444,7 @@ FFI_PLUGIN_EXPORT int archive_extract_ex(const char *input_path,
   {
     /* Best-effort cleanup of the single restored file; the Dart worker removes a
      * partial extraction directory for the container case. */
-    remove(output_path);
+    remove_utf8(output_path);
   }
   return result;
 }

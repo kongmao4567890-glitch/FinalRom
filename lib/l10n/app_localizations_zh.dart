@@ -4,7 +4,7 @@ import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
 
-/// The translations for Chinese Simplified (`zh`).
+/// The translations for Chinese (`zh`).
 class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
@@ -211,6 +211,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dragDropHintBatch => '将 .3ds ROM 文件拖放到此处';
 
   @override
+  String get dragDropHintRom => '将 ROM 文件拖放到此处';
+
+  @override
   String get dragDropHintPatch => '将 ROM 或补丁文件拖放到此处';
 
   @override
@@ -226,8 +229,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get romFile => '基础 ROM 文件';
 
   @override
-  String get patchFile =>
-      '补丁文件（.ips、.ups、.bps、.ppf、.aps、.ebp、.dps、.xdelta）';
+  String get patchFile => '补丁文件（.ips、.ups、.bps、.ppf、.aps、.ebp、.dps、.xdelta）';
 
   @override
   String get btnBrowseRom => '浏览 ROM';
@@ -310,6 +312,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chdExtractHint => '将 .chd 文件拖放到此处';
 
   @override
+  String get chdDiscType => '光盘类型';
+
+  @override
+  String get chdDiscTypeCd => 'CD';
+
+  @override
+  String get chdDiscTypeDvd => 'DVD';
+
+  @override
+  String get chdBinNeedsCue => '.bin 只是原始轨道数据，请改为添加对应的 .cue 文件。';
+
+  @override
   String get switchMergeTab => '合并';
 
   @override
@@ -377,8 +391,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get patchCompatibilityCompatible => '补丁与所选 ROM 兼容';
 
   @override
-  String get patchCompatibilityIncompatible =>
-      '警告：ROM 校验和不匹配。此补丁可能不兼容。';
+  String get patchCompatibilityIncompatible => '警告：ROM 校验和不匹配。此补丁可能不兼容。';
 
   @override
   String get patchCompatibilityUnverifiable => '此补丁格式不支持预先验证';
@@ -505,7 +518,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allCores => '所有可用核心';
 
   @override
-  String threadCount(int count) => '$count 个线程';
+  String threadCount(int count) {
+    return '$count 个线程';
+  }
 
   @override
   String get hunkSize => '数据块大小 (-hs)';
@@ -523,7 +538,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ioChunkSize => 'I/O 块大小';
 
   @override
-  String ioChunkSizeUnit(int size) => '$size MB';
+  String ioChunkSizeUnit(int size) {
+    return '$size MB';
+  }
 
   @override
   String get parallelNca => '并行 NCA 压缩';
@@ -544,7 +561,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportLogsDesc => '导出日志以帮助调试问题';
 
   @override
-  String logsExported(String path) => '日志已从 $path 导出';
+  String logsExported(String path) {
+    return '日志已从 $path 导出';
+  }
 
   @override
   String get noLogsYet => '暂无可用日志';
@@ -667,7 +686,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bmLogCopied => '日志已复制到剪贴板';
 
   @override
-  String get bmTerminalIdle => '终端空闲。请按"开始基准测试"。';
+  String get bmTerminalIdle => '终端空闲。请按「开始基准测试」。';
 
   @override
   String get bmHistory => '基准测试历史';
@@ -677,7 +696,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bmSavingsPercent(num percent) {
-    return '节省 ${percent.toStringAsFixed(1)}%';
+    return '节省 $percent%';
   }
 
   @override
@@ -701,7 +720,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bmSystemInfo(String os, String version, int cores) {
-    return '系统：$os ($version) \u2022 $cores 个 CPU 核心';
+    return '系统：$os ($version) • $cores 个 CPU 核心';
   }
 
   @override
@@ -754,7 +773,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get fpPermissionDenied => '权限不足 \u2014 无法读取此文件夹。';
+  String get fpPermissionDenied => '权限不足 — 无法读取此文件夹。';
 
   @override
   String fpCouldNotOpen(String error) {
@@ -777,7 +796,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String errKeysNotFound(String path) {
-    return '未找到 prod.keys 文件："$path"。';
+    return '未找到 prod.keys 文件：\"$path\"。';
   }
 
   @override
@@ -794,4 +813,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get archiveDecompressHint => '将 .zip / .gz / .zst 文件拖放到此处进行解压';
+
+  @override
+  String get creditMame => 'CHD 的创建和解压使用了其中的 chdman 工具。';
+
+  @override
+  String get creditUniPatcher =>
+      'ROM 补丁模块（IPS、UPS、BPS、APS、PPF、EBP、DPS、xdelta 调用及校验）移植自 UniPatcher。';
+
+  @override
+  String get creditNsz => 'Switch NSZ 压缩功能参考了其 Python 实现。';
+
+  @override
+  String get creditXdelta => '提供 xdelta 差分压缩格式及参考实现。';
+
+  @override
+  String get creditZstd => '提供压缩 NSZ 所用的 Zstandard 压缩库。';
+
+  @override
+  String get creditB3ds => '3DS 加密和解密逻辑基于其 b3DSDecrypt/Encrypt 脚本。';
+
+  @override
+  String versionLabel(String version) {
+    return '版本 $version';
+  }
 }

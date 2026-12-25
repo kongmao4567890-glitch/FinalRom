@@ -475,6 +475,17 @@
   "tabArchive": "Archive",
   "archiveFormat": "Format",
   "archiveCompressHint": "Drop any file here to compress",
-  "archiveDecompressHint": "Drop a .zip / .gz / .zst file here"
-
+  "archiveDecompressHint": "Drop a .zip / .gz / .zst file here",
+  "creditMame": "For the chdman utility used in CHD creation and extraction.",
+  "creditUniPatcher": "The ROM patcher module (IPS, UPS, BPS, APS, PPF, EBP, DPS, xdelta dispatch, checksums) is ported from UniPatcher.",
+  "creditNsz": "For the NSZ Python implementation used to design the Switch NSZ compressor.",
+  "creditXdelta": "For the xdelta delta compression format and reference implementation.",
+  "creditZstd": "For the Zstandard compression library used to compress NSZ archives.",
+  "creditB3ds": "For the b3DSDecrypt/Encrypt scripts upon which the 3DS decryption and encryption logic is based.",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  }
 }

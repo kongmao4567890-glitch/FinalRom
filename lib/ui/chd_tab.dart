@@ -15,6 +15,7 @@ import 'home_screen.dart';
 import 'android_file_picker.dart';
 import 'app_spacing.dart';
 import 'widgets/dialogs.dart';
+import 'localize_message.dart';
 
 class ChdTab extends StatefulWidget {
   const ChdTab({super.key});
@@ -231,7 +232,7 @@ class _ChdTabState extends State<ChdTab> {
       showErrorSnackBar(
         context,
         '${loc.queueFailuresSummary(state.results.failureCount, total)}'
-        '${firstError != null ? ': $firstError' : ''}',
+        '${firstError != null ? ': ${localizeMessage(context, firstError)}' : ''}',
       );
     }
     final ok = state.results.successCount;

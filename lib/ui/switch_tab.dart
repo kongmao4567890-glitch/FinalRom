@@ -18,6 +18,7 @@ import 'home_screen.dart';
 import 'android_file_picker.dart';
 import 'app_spacing.dart';
 import 'dart:io';
+import 'localize_message.dart';
 
 enum SwitchAction { merge, unmerge, compress, decompress }
 
@@ -210,7 +211,7 @@ class _SwitchTabState extends State<SwitchTab> {
     QueuePosition position,
     String fallbackStatus,
   ) {
-    final status = progress?.message ?? fallbackStatus;
+    final status = progress != null ? localizeMessage(context, progress.message) : fallbackStatus;
     if (position.isBatch) {
       return '${loc.queueFileProgress(position.currentIndex, position.total)} · $status';
     }
@@ -237,7 +238,7 @@ class _SwitchTabState extends State<SwitchTab> {
       showErrorSnackBar(
         context,
         '${loc.queueFailuresSummary(state.results.failureCount, total)}'
-        '${firstError != null ? ': $firstError' : ''}',
+        '${firstError != null ? ': ${localizeMessage(context, firstError)}' : ''}',
       );
     }
     final ok = state.results.successCount;
@@ -347,7 +348,9 @@ class _SwitchTabState extends State<SwitchTab> {
                   LinearProgressIndicator(value: state.lastProgress?.fraction),
                   AppSpacing.gapSm,
                   Text(
-                    state.lastProgress?.message ?? loc.statusMerging,
+                    state.lastProgress != null
+                        ? localizeMessage(context, state.lastProgress!.message)
+                        : loc.statusMerging,
                     textAlign: TextAlign.center,
                   ),
                   AppSpacing.gapMd,
@@ -500,7 +503,7 @@ class _SwitchTabState extends State<SwitchTab> {
       showErrorSnackBar(
         context,
         '${loc.queueFailuresSummary(state.results.failureCount, total)}'
-        '${firstError != null ? ': $firstError' : ''}',
+        '${firstError != null ? ': ${localizeMessage(context, firstError)}' : ''}',
       );
     }
     if (state.allOutputs.isNotEmpty) {

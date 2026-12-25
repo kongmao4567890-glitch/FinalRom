@@ -6,6 +6,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import '../services/file_service.dart';
 import 'package:go_router/go_router.dart';
 import 'theme.dart';
+import 'localize_message.dart';
 
 class HomeScreen extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -174,7 +175,7 @@ void showErrorSnackBar(BuildContext context, String message) {
   final scheme = Theme.of(context).colorScheme;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: SelectableText(message, style: TextStyle(color: scheme.onError)),
+      content: SelectableText(localizeMessage(context, message), style: TextStyle(color: scheme.onError)),
       backgroundColor: scheme.error,
       duration: const Duration(seconds: 10),
     ),

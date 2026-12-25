@@ -17,6 +17,7 @@ import 'android_file_picker.dart';
 import 'app_spacing.dart';
 import 'theme.dart';
 import 'widgets/dialogs.dart';
+import 'localize_message.dart';
 
 enum ThreeDsMode { single, batch }
 
@@ -249,7 +250,9 @@ class _ThreeDsTabState extends State<ThreeDsTab> {
                         LinearProgressIndicator(value: state.lastProgress?.fraction),
                         AppSpacing.gapSm,
                         Text(
-                          state.lastProgress?.message ?? loc.statusIdle,
+                          state.lastProgress != null
+                              ? localizeMessage(context, state.lastProgress!.message)
+                              : loc.statusIdle,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
@@ -506,7 +509,9 @@ class _ThreeDsTabState extends State<ThreeDsTab> {
                     trailing = Icon(Icons.check_circle, color: context.semantic.success);
                   } else if (item.status == BatchItemStatus.failure) {
                     trailing = Tooltip(
-                      message: item.errorMessage ?? loc.statusError,
+                      message: item.errorMessage != null
+                          ? localizeMessage(context, item.errorMessage!)
+                          : loc.statusError,
                       child: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
                     );
                   } else if (item.status == BatchItemStatus.running) {
@@ -531,12 +536,14 @@ class _ThreeDsTabState extends State<ThreeDsTab> {
                       builder: (_) {
                         if (item.status == BatchItemStatus.failure) {
                           return Text(
-                            item.errorMessage ?? loc.statusError,
+                            item.errorMessage != null
+                          ? localizeMessage(context, item.errorMessage!)
+                          : loc.statusError,
                             style: TextStyle(color: Theme.of(context).colorScheme.error),
                           );
                         }
                         if (item.status == BatchItemStatus.running) {
-                          return Text(item.lastProgress?.message ?? '');
+                          return Text(localizeMessage(context, item.lastProgress?.message ?? ''));
                         }
                         if (item.status == BatchItemStatus.success && item.alreadyDecrypted) {
                           return Text(

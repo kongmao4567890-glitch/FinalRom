@@ -627,9 +627,9 @@ class SettingsScreen extends StatelessWidget {
                           future: PackageInfo.fromPlatform(),
                           builder: (context, snapshot) {
                             if (snapshot.hasData) {
-                              return Text('Version ${snapshot.data!.version}');
+                              return Text(loc.versionLabel(snapshot.data!.version));
                             }
-                            return const Text('Version ...');
+                            return Text(loc.versionLabel('...'));
                           },
                         ),
                         const SizedBox(height: 8),
@@ -783,41 +783,37 @@ class SettingsScreen extends StatelessWidget {
               _buildCreditTile(
                 context: ctx,
                 title: 'MAME',
-                subtitle: 'For the chdman utility used in CHD creation and extraction.',
+                subtitle: loc.creditMame,
                 url: 'https://mamedev.org',
               ),
               _buildCreditTile(
                 context: ctx,
                 title: 'UniPatcher (btimofeev)',
-                subtitle:
-                    'The ROM patcher module (IPS, UPS, BPS, APS, PPF, EBP, DPS, xdelta '
-                    'dispatch, checksums) is ported from UniPatcher.',
+                subtitle: loc.creditUniPatcher,
                 url: 'https://github.com/btimofeev/UniPatcher',
               ),
               _buildCreditTile(
                 context: ctx,
                 title: 'NSZ (nicoboss)',
-                subtitle:
-                    'For the NSZ Python implementation used to design the Switch NSZ compressor.',
+                subtitle: loc.creditNsz,
                 url: 'https://github.com/nicoboss/nsz',
               ),
               _buildCreditTile(
                 context: ctx,
                 title: 'xdelta (jmacd)',
-                subtitle: 'For the xdelta delta compression format and reference implementation.',
+                subtitle: loc.creditXdelta,
                 url: 'https://github.com/jmacd/xdelta',
               ),
               _buildCreditTile(
                 context: ctx,
                 title: 'zstd (Meta Platforms)',
-                subtitle: 'For the Zstandard compression library used to compress NSZ archives.',
+                subtitle: loc.creditZstd,
                 url: 'https://github.com/facebook/zstd',
               ),
               _buildCreditTile(
                 context: ctx,
                 title: 'b3DS (b1k & DemonKingSwarn)',
-                subtitle:
-                    'For the b3DSDecrypt/Encrypt scripts upon which the 3DS decryption and encryption logic is based.',
+                subtitle: loc.creditB3ds,
                 url: 'https://github.com/b1k/b3DS\nhttps://github.com/DemonKingSwarn/b3DS',
               ),
             ],

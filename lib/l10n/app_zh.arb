@@ -446,5 +446,17 @@
   "tabArchive": "归档",
   "archiveFormat": "格式",
   "archiveCompressHint": "将任意文件拖放到此处进行压缩",
-  "archiveDecompressHint": "将 .zip / .gz / .zst 文件拖放到此处进行解压"
+  "archiveDecompressHint": "将 .zip / .gz / .zst 文件拖放到此处进行解压",
+  "dragDropHintRom": "将 ROM 文件拖放到此处",
+  "chdDiscType": "光盘类型",
+  "chdDiscTypeCd": "CD",
+  "chdDiscTypeDvd": "DVD",
+  "chdBinNeedsCue": ".bin 只是原始轨道数据，请改为添加对应的 .cue 文件。",
+  "creditMame": "CHD 的创建和解压使用了其中的 chdman 工具。",
+  "creditUniPatcher": "ROM 补丁模块（IPS、UPS、BPS、APS、PPF、EBP、DPS、xdelta 调用及校验）移植自 UniPatcher。",
+  "creditNsz": "Switch NSZ 压缩功能参考了其 Python 实现。",
+  "creditXdelta": "提供 xdelta 差分压缩格式及参考实现。",
+  "creditZstd": "提供压缩 NSZ 所用的 Zstandard 压缩库。",
+  "creditB3ds": "3DS 加密和解密逻辑基于其 b3DSDecrypt/Encrypt 脚本。",
+  "versionLabel": "版本 {version}"
 }
